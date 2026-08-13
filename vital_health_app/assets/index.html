@@ -1,0 +1,1345 @@
+<!DOCTYPE html>
+<html lang="en" class="h-full bg-slate-50">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vital Health OS - AI Wellness Dashboard</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        .active-tab {
+            background-color: #ecfdf5;
+            color: #059669;
+            border-bottom: 2px solid #059669;
+        }
+    </style>
+</head>
+<body class="h-full flex flex-col font-sans text-slate-800">
+
+    <!-- Top Header Navigation -->
+    <header class="bg-white border-b border-slate-200 sticky top-0 z-50 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex justify-between items-center h-16">
+            <div class="flex items-center space-x-3">
+                <div class="bg-emerald-600 text-white p-2.5 rounded-xl shadow-md">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M13 10V3L4 14h7v7l9-11h-7z"></path>
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="text-xl font-extrabold tracking-tight text-slate-950 flex items-center">
+                        Vital Health<span class="text-emerald-600 ml-1">OS</span>
+                    </h1>
+                    <p class="text-[10px] text-slate-500 font-semibold uppercase tracking-wider">Your AI Health & Vitals Hub</p>
+                </div>
+            </div>
+
+            <!-- Tabs Navigation -->
+            <nav class="hidden md:flex space-x-1 h-full">
+                <button onclick="switchTab('dashboard')" id="tab-dashboard" class="px-4 py-2 text-sm font-medium text-slate-600 hover:text-emerald-600 transition flex items-center space-x-2 border-b-2 border-transparent h-full">
+                    <span>Dashboard & Vitals</span>
+                </button>
+                <button onclick="switchTab('chat')" id="tab-chat" class="px-4 py-2 text-sm font-medium text-slate-600 hover:text-emerald-600 transition flex items-center space-x-2 border-b-2 border-transparent h-full">
+                    <span>AI Assistant</span>
+                </button>
+                <button onclick="switchTab('assessment')" id="tab-assessment" class="px-4 py-2 text-sm font-medium text-slate-600 hover:text-emerald-600 transition flex items-center space-x-2 border-b-2 border-transparent h-full">
+                    <span>Health Assessment</span>
+                </button>
+                <button onclick="switchTab('meals')" id="tab-meals" class="px-4 py-2 text-sm font-medium text-slate-600 hover:text-emerald-600 transition flex items-center space-x-2 border-b-2 border-transparent h-full">
+                    <span>AI Meal Logger</span>
+                </button>
+                <button onclick="switchTab('settings')" id="tab-settings" class="px-4 py-2 text-sm font-medium text-slate-600 hover:text-emerald-600 transition flex items-center space-x-2 border-b-2 border-transparent h-full">
+                    <span>Settings</span>
+                </button>
+            </nav>
+
+            <!-- API Sandbox Badge / Config Indicator -->
+            <div class="flex items-center space-x-3">
+                <span id="sandbox-badge" class="px-3 py-1 text-xs font-bold rounded-full bg-amber-50 text-amber-700 border border-amber-200 flex items-center space-x-1 shadow-sm">
+                    <span class="w-2 h-2 rounded-full bg-amber-500 animate-pulse"></span>
+                    <span>API Sandbox Active</span>
+                </span>
+                <span id="offline-badge" class="hidden px-3 py-1 text-xs font-bold rounded-full bg-sky-50 text-sky-700 border border-sky-200 flex items-center space-x-1 shadow-sm">
+                    <span class="w-2 h-2 rounded-full bg-sky-500"></span>
+                    <span>Mobile Offline Mode</span>
+                </span>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Workspace Container -->
+    <main class="flex-1 max-w-7xl w-full mx-auto p-4 sm:px-6 lg:px-8 py-6 overflow-y-auto">
+
+        <!-- Tab 1: Dashboard & Vitals -->
+        <div id="content-dashboard" class="tab-content space-y-6">
+            <!-- Vitals Grid Cards -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                <!-- Steps Card -->
+                <div class="bg-white p-5 rounded-2xl border border-slate-100 shadow-sm hover:shadow transition">
+                    <div class="flex justify-between items-start">
+                        <div>
+                            <p class="text-xs font-bold text-slate-400 uppercase tracking-wider">Active Steps</p>
+                            <h3 class="text-3xl font-extrabold mt-1 text-slate-900" id="dash-steps">0</h3>
+                            <p class="text-xs text-slate-500 mt-2">Goal Progress: <span class="font-bold text-emerald-600" id="dash-steps-pct">0%</span></p>
+                        </div>
+                        <div class="p-3 bg-emerald-50 text-emerald-600 rounded-xl">
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 5l7 7-7 7M5 5l7 7-7 7"></path>
+                            </svg>
+                        </div>
+                    </div>
+                    <div class="w-full bg-slate-100 h-2 rounded-full mt-3 overflow-hidden">
+                        <div id="dash-steps-bar" class="bg-emerald-500 h-full rounded-full transition-all duration-500" style="width: 0%"></div>
+                    </div>
+                </div>
+
+                <!-- Sleep Card -->
+                <div class="bg-white p-5 rounded-2xl border border-slate-100 shadow-sm hover:shadow transition">
+                    <div class="flex justify-between items-start">
+                        <div>
+                            <p class="text-xs font-bold text-slate-400 uppercase tracking-wider">Sleep Duration</p>
+                            <h3 class="text-3xl font-extrabold mt-1 text-slate-900" id="dash-sleep">0 <span class="text-lg font-medium text-slate-500">hours</span></h3>
+                            <p class="text-xs text-slate-500 mt-2">Target: <span class="font-bold text-indigo-600" id="dash-sleep-target">8h</span></p>
+                        </div>
+                        <div class="p-3 bg-indigo-50 text-indigo-600 rounded-xl">
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path>
+                            </svg>
+                        </div>
+                    </div>
+                    <div class="w-full bg-slate-100 h-2 rounded-full mt-3 overflow-hidden">
+                        <div id="dash-sleep-bar" class="bg-indigo-500 h-full rounded-full transition-all duration-500" style="width: 0%"></div>
+                    </div>
+                </div>
+
+                <!-- Hydration Card -->
+                <div class="bg-white p-5 rounded-2xl border border-slate-100 shadow-sm hover:shadow transition">
+                    <div class="flex justify-between items-start">
+                        <div>
+                            <p class="text-xs font-bold text-slate-400 uppercase tracking-wider">Hydration</p>
+                            <h3 class="text-3xl font-extrabold mt-1 text-slate-900" id="dash-water">0 <span class="text-lg font-medium text-slate-500">ml</span></h3>
+                            <p class="text-xs text-slate-500 mt-2">Target: <span class="font-bold text-blue-600" id="dash-water-target">2500ml</span></p>
+                        </div>
+                        <div class="p-3 bg-blue-50 text-blue-600 rounded-xl">
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z"></path>
+                            </svg>
+                        </div>
+                    </div>
+                    <div class="w-full bg-slate-100 h-2 rounded-full mt-3 overflow-hidden">
+                        <div id="dash-water-bar" class="bg-blue-500 h-full rounded-full transition-all duration-500" style="width: 0%"></div>
+                    </div>
+                </div>
+
+                <!-- Vital Signs Card -->
+                <div class="bg-white p-5 rounded-2xl border border-slate-100 shadow-sm hover:shadow transition">
+                    <div class="flex justify-between items-start">
+                        <div class="space-y-1">
+                            <p class="text-xs font-bold text-slate-400 uppercase tracking-wider">Vitals & Weight</p>
+                            <div class="flex justify-between text-xs font-semibold text-slate-600 w-36">
+                                <span>Pulse:</span> <span class="text-slate-900 font-bold" id="dash-heart">-- bpm</span>
+                            </div>
+                            <div class="flex justify-between text-xs font-semibold text-slate-600 w-36">
+                                <span>BP:</span> <span class="text-slate-900 font-bold" id="dash-bp">--/--</span>
+                            </div>
+                            <div class="flex justify-between text-xs font-semibold text-slate-600 w-36">
+                                <span>Weight:</span> <span class="text-slate-900 font-bold" id="dash-weight">-- kg</span>
+                            </div>
+                        </div>
+                        <div class="p-3 bg-rose-50 text-rose-600 rounded-xl">
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"></path>
+                            </svg>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Dynamic AI Recommendation Banner -->
+            <div class="bg-gradient-to-r from-teal-500 to-emerald-600 text-white p-5 rounded-2xl shadow-md flex items-center space-x-4">
+                <div class="bg-white/20 p-3 rounded-xl backdrop-blur-sm shrink-0">
+                    <svg class="w-7 h-7 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9.663 17h4.673M12 3v1m6.364.364l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"></path>
+                    </svg>
+                </div>
+                <div class="flex-1">
+                    <h4 class="text-sm font-extrabold uppercase tracking-wide opacity-90">AI Wellness Engine</h4>
+                    <p class="text-sm font-medium mt-1 leading-relaxed" id="coach-advice-text">Analyzing your vitals metrics log...</p>
+                </div>
+                <button onclick="switchTab('chat')" class="bg-white text-emerald-700 px-4 py-2 rounded-xl text-xs font-bold hover:bg-emerald-50 transition shrink-0 shadow flex items-center space-x-1">
+                    <span>Ask Coach</span>
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
+                    </svg>
+                </button>
+            </div>
+
+            <!-- Dashboard Body: Quick Log Form and History Trends Chart -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <!-- Log Daily Vitals Column -->
+                <div class="bg-white p-6 rounded-2xl border border-slate-100 shadow-sm lg:col-span-4">
+                    <div class="flex items-center space-x-2 pb-4 mb-4 border-b border-slate-100">
+                        <div class="p-2 bg-emerald-50 text-emerald-600 rounded-lg">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v3m0 0v3m0-3h3m-3 0H9m12 0a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                            </svg>
+                        </div>
+                        <h3 class="text-lg font-bold text-slate-900">Log Daily Vitals</h3>
+                    </div>
+
+                    <form id="vitals-form" onsubmit="handleVitalsLog(event)" class="space-y-4">
+                        <div>
+                            <label class="block text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1">Target Date</label>
+                            <input type="date" id="vital-date" required class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white transition" />
+                        </div>
+                        <div class="grid grid-cols-2 gap-3">
+                            <div>
+                                <label class="block text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1">Steps</label>
+                                <input type="number" id="vital-steps" placeholder="8500" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white transition" />
+                            </div>
+                            <div>
+                                <label class="block text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1">Sleep (hrs)</label>
+                                <input type="number" id="vital-sleep" step="0.1" placeholder="7.5" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white transition" />
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-2 gap-3">
+                            <div>
+                                <label class="block text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1">Water (ml)</label>
+                                <input type="number" id="vital-water" placeholder="2000" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white transition" />
+                            </div>
+                            <div>
+                                <label class="block text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1">Weight (kg)</label>
+                                <input type="number" id="vital-weight" step="0.1" placeholder="65.4" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white transition" />
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-2 gap-3">
+                            <div>
+                                <label class="block text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1">Heart Rate</label>
+                                <input type="number" id="vital-heart" placeholder="72" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white transition" />
+                            </div>
+                            <div>
+                                <label class="block text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1">Blood Press.</label>
+                                <input type="text" id="vital-bp" placeholder="120/80" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white transition" />
+                            </div>
+                        </div>
+                        <button type="submit" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3 px-4 rounded-xl shadow-md hover:shadow-lg transition flex justify-center items-center space-x-2">
+                            <span>Save Entry</span>
+                        </button>
+                    </form>
+                </div>
+
+                <!-- History Trends Column -->
+                <div class="bg-white p-6 rounded-2xl border border-slate-100 shadow-sm lg:col-span-8 flex flex-col h-full">
+                    <div class="flex justify-between items-center pb-4 mb-4 border-b border-slate-100">
+                        <div class="flex items-center space-x-2">
+                            <div class="p-2 bg-emerald-50 text-emerald-600 rounded-lg">
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path>
+                                </svg>
+                            </div>
+                            <h3 class="text-lg font-bold text-slate-900">Health History Trends</h3>
+                        </div>
+                        <div>
+                            <select id="trend-metric" onchange="renderTrendsChart()" class="bg-slate-50 border border-slate-200 text-xs font-semibold px-3 py-1.5 rounded-lg focus:outline-none focus:ring-1 focus:ring-emerald-500">
+                                <option value="steps">Active Steps</option>
+                                <option value="sleep">Sleep Hours</option>
+                                <option value="water">Water (ml)</option>
+                                <option value="weight">Weight (kg)</option>
+                                <option value="heart_rate">Heart Rate (bpm)</option>
+                            </select>
+                        </div>
+                    </div>
+                    <!-- Chart Wrapper -->
+                    <div class="flex-1 relative min-h-[300px]">
+                        <canvas id="trendsChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tab 2: AI Assistant -->
+        <div id="content-chat" class="tab-content hidden space-y-4">
+            <div class="bg-white rounded-2xl border border-slate-100 shadow-sm flex flex-col h-[600px] overflow-hidden">
+                <!-- Chat Header -->
+                <div class="bg-slate-50/50 px-6 py-4 border-b border-slate-100 flex justify-between items-center">
+                    <div class="flex items-center space-x-3">
+                        <div class="bg-emerald-600 text-white p-2 rounded-lg">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z"></path>
+                            </svg>
+                        </div>
+                        <div>
+                            <h3 class="text-base font-extrabold text-slate-900">AI Personal Health Coach</h3>
+                            <p class="text-xs text-slate-500 font-semibold">Always online • Ready to advise</p>
+                        </div>
+                    </div>
+                    <button onclick="handleResetChat()" class="text-xs font-bold text-rose-600 bg-rose-50 hover:bg-rose-100 transition px-3 py-1.5 rounded-lg">Clear Chat</button>
+                </div>
+
+                <!-- Chat Feed -->
+                <div id="chat-feed" class="flex-1 overflow-y-auto p-6 space-y-4">
+                    <!-- Dialogue dynamically rendered here -->
+                </div>
+
+                <!-- Chat Input area -->
+                <form onsubmit="handleSendChatMessage(event)" class="p-4 bg-slate-50/50 border-t border-slate-100 flex items-center space-x-3">
+                    <input type="text" id="chat-input" placeholder="Ask about workouts, diet, sleep tips, or vitals..." required class="flex-1 bg-white border border-slate-200 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 transition shadow-sm" />
+                    <button type="submit" class="bg-emerald-600 hover:bg-emerald-700 text-white p-3 rounded-xl shadow-md hover:shadow-lg transition shrink-0">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"></path>
+                        </svg>
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Tab 3: Health Assessment -->
+        <div id="content-assessment" class="tab-content hidden space-y-6">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <!-- Symptom form column -->
+                <div class="bg-white p-6 rounded-2xl border border-slate-100 shadow-sm lg:col-span-5 h-fit">
+                    <div class="flex items-center space-x-2 pb-4 mb-4 border-b border-slate-100">
+                        <div class="p-2 bg-emerald-50 text-emerald-600 rounded-lg">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                            </svg>
+                        </div>
+                        <h3 class="text-lg font-bold text-slate-900">AI Symptom Triager</h3>
+                    </div>
+
+                    <form id="assessment-form" onsubmit="handleSymptomAssessment(event)" class="space-y-4">
+                        <div>
+                            <label class="block text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1">Describe Symptoms</label>
+                            <textarea id="assess-symptoms" required rows="3" placeholder="Describe what you are feeling (e.g. slight chest discomfort, persistent dry cough, mild headache)" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white transition"></textarea>
+                        </div>
+                        <div class="grid grid-cols-2 gap-3">
+                            <div>
+                                <label class="block text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1">Symptom Duration</label>
+                                <input type="text" id="assess-duration" required placeholder="e.g. 3 days" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white transition" />
+                            </div>
+                            <div>
+                                <label class="block text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1">Perceived Severity</label>
+                                <select id="assess-severity" required class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white transition">
+                                    <option value="mild">Mild - Noticeable but tolerable</option>
+                                    <option value="moderate">Moderate - Limits some activity</option>
+                                    <option value="severe">Severe - Disrupts daily life</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-3 gap-3">
+                            <div>
+                                <label class="block text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1">Age</label>
+                                <input type="number" id="assess-age" required class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white transition" />
+                            </div>
+                            <div>
+                                <label class="block text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1">Gender</label>
+                                <select id="assess-gender" required class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white transition">
+                                    <option value="Female">Female</option>
+                                    <option value="Male">Male</option>
+                                    <option value="Other">Other</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1">Activity Level</label>
+                                <select id="assess-active" required class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white transition">
+                                    <option value="Sedentary">Sedentary</option>
+                                    <option value="Moderately Active">Moderate</option>
+                                    <option value="Highly Active">Highly Active</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1">Additional Notes (Optional)</label>
+                            <input type="text" id="assess-notes" placeholder="Prior health conditions, medications..." class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white transition" />
+                        </div>
+                        <button type="submit" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3 px-4 rounded-xl shadow-md hover:shadow-lg transition flex justify-center items-center space-x-2">
+                            <span>Generate Expert AI Report</span>
+                        </button>
+                    </form>
+                </div>
+
+                <!-- Report Output Column -->
+                <div class="bg-white p-6 rounded-2xl border border-slate-100 shadow-sm lg:col-span-7 flex flex-col h-full min-h-[450px]">
+                    <div class="flex justify-between items-center pb-4 mb-4 border-b border-slate-100">
+                        <div class="flex items-center space-x-2">
+                            <div class="p-2 bg-emerald-50 text-emerald-600 rounded-lg">
+                                <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 inline-block animate-pulse"></span>
+                            </div>
+                            <h3 class="text-base font-extrabold text-slate-900">AI Report Output</h3>
+                        </div>
+                        <button onclick="window.print()" class="text-xs font-bold text-emerald-600 bg-emerald-50 hover:bg-emerald-100 transition px-3 py-1.5 rounded-lg">Print PDF</button>
+                    </div>
+
+                    <!-- Report Markdown Content Container -->
+                    <div id="assessment-report-container" class="flex-1 overflow-y-auto whitespace-pre-line text-sm text-slate-700 leading-relaxed bg-slate-50 p-5 rounded-2xl border border-slate-100 max-h-[450px]">
+                        <div class="flex flex-col items-center justify-center text-center h-full py-20 text-slate-400">
+                            <svg class="w-12 h-12 mb-3 text-slate-300" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01"></path>
+                            </svg>
+                            <p class="font-bold text-slate-500">No Assessment Report Generated</p>
+                            <p class="text-xs max-w-sm mt-1">Please fill in your current symptoms on the left wizard form and hit generate to construct an AI-powered triage analysis.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tab 4: AI Meal Logger -->
+        <div id="content-meals" class="tab-content hidden space-y-6">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <!-- Meal description column -->
+                <div class="bg-white p-6 rounded-2xl border border-slate-100 shadow-sm lg:col-span-5 h-fit">
+                    <div class="flex items-center space-x-2 pb-4 mb-4 border-b border-slate-100">
+                        <div class="p-2 bg-emerald-50 text-emerald-600 rounded-lg">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path>
+                            </svg>
+                        </div>
+                        <h3 class="text-lg font-bold text-slate-900">AI Nutrition Analyzer</h3>
+                    </div>
+
+                    <form id="meal-analyzer-form" onsubmit="handleAnalyzeMeal(event)" class="space-y-4">
+                        <div>
+                            <label class="block text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1">What did you eat?</label>
+                            <textarea id="meal-description" required rows="3" placeholder="Describe your meal (e.g. 2 scrambled eggs with cheddar cheese, slice of whole-wheat toast, and a medium black coffee)" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white transition"></textarea>
+                        </div>
+                        <button type="submit" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3 px-4 rounded-xl shadow-md hover:shadow-lg transition flex justify-center items-center space-x-2">
+                            <span>Analyze & Extract Nutrients</span>
+                        </button>
+                    </form>
+
+                    <!-- Extracted breakdown panel -->
+                    <div id="meal-analysis-breakdown" class="mt-6 border-t border-slate-100 pt-6 hidden space-y-4">
+                        <div class="bg-emerald-50/50 p-4 rounded-2xl border border-emerald-100">
+                            <h4 class="text-sm font-extrabold text-emerald-800 uppercase tracking-wider">Analysis Result</h4>
+                            <p class="text-xs font-bold text-slate-600 mt-1" id="analyzed-meal-name">Egg Toast & Coffee</p>
+
+                            <div class="grid grid-cols-4 gap-2 mt-3 text-center">
+                                <div class="bg-white p-2 rounded-xl border border-slate-100">
+                                    <p class="text-[10px] font-bold text-slate-400 uppercase">Calories</p>
+                                    <p class="text-base font-extrabold text-slate-900 mt-0.5" id="analyzed-calories">0</p>
+                                </div>
+                                <div class="bg-white p-2 rounded-xl border border-slate-100">
+                                    <p class="text-[10px] font-bold text-slate-400 uppercase">Protein</p>
+                                    <p class="text-base font-extrabold text-slate-900 mt-0.5" id="analyzed-protein">0g</p>
+                                </div>
+                                <div class="bg-white p-2 rounded-xl border border-slate-100">
+                                    <p class="text-[10px] font-bold text-slate-400 uppercase">Carbs</p>
+                                    <p class="text-base font-extrabold text-slate-900 mt-0.5" id="analyzed-carbs">0g</p>
+                                </div>
+                                <div class="bg-white p-2 rounded-xl border border-slate-100">
+                                    <p class="text-[10px] font-bold text-slate-400 uppercase">Fats</p>
+                                    <p class="text-base font-extrabold text-slate-900 mt-0.5" id="analyzed-fats">0g</p>
+                                </div>
+                            </div>
+
+                            <button onclick="commitAnalyzedMeal()" class="w-full mt-4 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold py-2.5 rounded-xl shadow transition">
+                                Add to Daily Food Log
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Meal log column -->
+                <div class="bg-white p-6 rounded-2xl border border-slate-100 shadow-sm lg:col-span-7 flex flex-col h-full">
+                    <div class="pb-4 mb-4 border-b border-slate-100">
+                        <h3 class="text-lg font-bold text-slate-900">Today's Meal & Nutrition Log</h3>
+                        <p class="text-xs text-slate-500 font-medium">Accumulating calorie targets and macro balance breakdowns</p>
+                    </div>
+
+                    <!-- Macro Progress Ring / Bars -->
+                    <div class="bg-slate-50 p-4 rounded-2xl border border-slate-100 grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
+                        <div>
+                            <div class="flex justify-between text-xs font-bold text-slate-500 mb-1">
+                                <span>Calories Logged</span>
+                                <span class="text-slate-900" id="log-calories-text">0 / 2000 kcal</span>
+                            </div>
+                            <div class="w-full bg-slate-200 h-2 rounded-full overflow-hidden">
+                                <div id="log-calories-bar" class="bg-emerald-500 h-full rounded-full transition-all" style="width: 0%"></div>
+                            </div>
+                        </div>
+                        <div>
+                            <div class="flex justify-between text-xs font-bold text-slate-500 mb-1">
+                                <span>Protein Target</span>
+                                <span class="text-slate-900" id="log-protein-text">0g</span>
+                            </div>
+                            <div class="w-full bg-slate-200 h-2 rounded-full overflow-hidden">
+                                <div id="log-protein-bar" class="bg-indigo-500 h-full rounded-full transition-all" style="width: 0%"></div>
+                            </div>
+                        </div>
+                        <div>
+                            <div class="flex justify-between text-xs font-bold text-slate-500 mb-1">
+                                <span>Carbs & Fats</span>
+                                <span class="text-slate-900" id="log-carbs-fats-text">C: 0g • F: 0g</span>
+                            </div>
+                            <div class="w-full bg-slate-200 h-2 rounded-full overflow-hidden">
+                                <div id="log-carbs-bar" class="bg-amber-500 h-full rounded-full transition-all animate-pulse" style="width: 0%"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Meal Table -->
+                    <div class="flex-1 overflow-x-auto">
+                        <table class="min-w-full divide-y divide-slate-100 text-sm">
+                            <thead>
+                                <tr class="text-[10px] font-bold text-slate-400 uppercase tracking-wider text-left bg-slate-50/50">
+                                    <th class="px-4 py-3">Time</th>
+                                    <th class="px-4 py-3">Meal Name</th>
+                                    <th class="px-4 py-3 text-center">Calories</th>
+                                    <th class="px-4 py-3 text-center">Macros (P/C/F)</th>
+                                    <th class="px-4 py-3 text-right">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="meals-table-body" class="divide-y divide-slate-100 font-medium">
+                                <!-- Food log list items rendered here -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tab 5: Settings -->
+        <div id="content-settings" class="tab-content hidden space-y-6">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <!-- User Profile Goals -->
+                <div class="bg-white p-6 rounded-2xl border border-slate-100 shadow-sm">
+                    <div class="flex items-center space-x-2 pb-4 mb-4 border-b border-slate-100">
+                        <div class="p-2 bg-emerald-50 text-emerald-600 rounded-lg">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path>
+                            </svg>
+                        </div>
+                        <h3 class="text-lg font-bold text-slate-900">User Profile & Custom Goals</h3>
+                    </div>
+
+                    <form id="profile-form" onsubmit="handleProfileUpdate(event)" class="space-y-4">
+                        <div class="grid grid-cols-2 gap-3">
+                            <div>
+                                <label class="block text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1">Full Name</label>
+                                <input type="text" id="prof-name" required class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white transition" />
+                            </div>
+                            <div>
+                                <label class="block text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1">Age</label>
+                                <input type="number" id="prof-age" required class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white transition" />
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-3 gap-3">
+                            <div>
+                                <label class="block text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1">Gender</label>
+                                <input type="text" id="prof-gender" required class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white transition" />
+                            </div>
+                            <div>
+                                <label class="block text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1">Height (cm)</label>
+                                <input type="number" id="prof-height" step="0.1" required class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white transition" />
+                            </div>
+                            <div>
+                                <label class="block text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1">Weight (kg)</label>
+                                <input type="number" id="prof-weight" step="0.1" required class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white transition" />
+                            </div>
+                        </div>
+
+                        <div class="border-t border-slate-100 pt-4 mt-4">
+                            <h4 class="text-xs font-extrabold text-slate-400 uppercase tracking-wider mb-3">Target Goals</h4>
+                            <div class="grid grid-cols-2 gap-3">
+                                <div>
+                                    <label class="block text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1">Steps Target</label>
+                                    <input type="number" id="goal-steps" required class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white transition" />
+                                </div>
+                                <div>
+                                    <label class="block text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1">Sleep Target (hrs)</label>
+                                    <input type="number" id="goal-sleep" step="0.5" required class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white transition" />
+                                </div>
+                            </div>
+                            <div class="grid grid-cols-3 gap-3 mt-3">
+                                <div>
+                                    <label class="block text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1">Water Target (ml)</label>
+                                    <input type="number" id="goal-water" required class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white transition" />
+                                </div>
+                                <div>
+                                    <label class="block text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1">Calorie Target</label>
+                                    <input type="number" id="goal-calories" required class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white transition" />
+                                </div>
+                                <div>
+                                    <label class="block text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1">Weight Target</label>
+                                    <input type="number" id="goal-weight" step="0.1" required class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white transition" />
+                                </div>
+                            </div>
+                        </div>
+
+                        <button type="submit" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3 px-4 rounded-xl shadow transition">
+                            Save Profile & Targets
+                        </button>
+                    </form>
+                </div>
+
+                <!-- API Settings -->
+                <div class="bg-white p-6 rounded-2xl border border-slate-100 shadow-sm h-fit">
+                    <div class="flex items-center space-x-2 pb-4 mb-4 border-b border-slate-100">
+                        <div class="p-2 bg-emerald-50 text-emerald-600 rounded-lg">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path>
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                            </svg>
+                        </div>
+                        <h3 class="text-lg font-bold text-slate-900">AI Engine configuration</h3>
+                    </div>
+
+                    <div class="space-y-4">
+                        <div>
+                            <label class="block text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1">Gemini API Key</label>
+                            <input type="password" id="settings-api-key" placeholder="Enter custom Gemini AI API Key" oninput="saveApiKey()" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white transition" />
+                            <p class="text-[10px] text-slate-500 mt-1.5 leading-relaxed">Entering an API key lets the app directly communicate with Google's production **Gemini 2.5 Flash** models for full conversational intelligence. If left blank, the app runs offline using a beautiful Mock Health Expert fallback.</p>
+                        </div>
+
+                        <div class="bg-amber-50 p-4 rounded-xl border border-amber-100 flex items-start space-x-3 mt-4">
+                            <div class="bg-amber-100 p-1 rounded text-amber-800 shrink-0 mt-0.5">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                                </svg>
+                            </div>
+                            <p class="text-[10px] text-amber-800 leading-relaxed font-medium">To run the full backend locally or inside an environment with internet, set the `GEMINI_API_KEY` system environment variable, and the backend will automatically upgrade to live generative modes.</p>
+                        </div>
+
+                        <button onclick="handleResetDatabase()" class="w-full mt-4 bg-rose-50 border border-rose-100 text-rose-700 hover:bg-rose-100 font-bold py-3 px-4 rounded-xl shadow-sm transition">
+                            Reset Database to Defaults
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Bottom Footer -->
+    <footer class="bg-white border-t border-slate-200 py-4 text-center text-xs text-slate-400 font-semibold">
+        <p>© 2026 Vital Health OS. Designed with Intelligent Generative AI Mocks for standalone APK portability.</p>
+    </footer>
+
+    <!-- App Frontend Application Logic -->
+    <script>
+        // Global App State
+        let appState = {
+            profile: { name: "Jane Doe", age: 32, gender: "Female", height: 168, weight: 65.4 },
+            goals: { target_steps: 10000, target_sleep: 8.0, target_water: 2500, target_calories: 2000, target_weight: 60.0 },
+            metrics: [],
+            meals: [],
+            chats: []
+        };
+
+        let tempMealAnalysis = null;
+        let isStandAloneMode = false;
+        let trendsChartInstance = null;
+
+        // Initialize App
+        window.addEventListener('DOMContentLoaded', async () => {
+            // Set date inputs to today's date
+            const todayStr = new Date().toISOString().split('T')[0];
+            document.getElementById('vital-date').value = todayStr;
+
+            // Load API key from localStorage if saved
+            const savedKey = localStorage.getItem('gemini_api_key');
+            if (savedKey) {
+                document.getElementById('settings-api-key').value = savedKey;
+            }
+
+            // Sync database from backend, fallback to local storage
+            await fetchAllData();
+            switchTab('dashboard');
+        });
+
+        // Smart API Detection & Fetching
+        async function fetchAllData() {
+            try {
+                const response = await fetch('/api/data');
+                if (response.ok) {
+                    const data = await response.json();
+                    appState = data;
+                    isStandAloneMode = false;
+                    document.getElementById('sandbox-badge').classList.remove('hidden');
+                    document.getElementById('offline-badge').classList.add('hidden');
+                } else {
+                    throw new Error("Backend offline");
+                }
+            } catch (e) {
+                console.log("Using Local Offline/Standalone Persistence...");
+                isStandAloneMode = true;
+                document.getElementById('sandbox-badge').classList.add('hidden');
+                document.getElementById('offline-badge').classList.remove('hidden');
+
+                const savedState = localStorage.getItem('vital_health_os_state');
+                if (savedState) {
+                    appState = JSON.parse(savedState);
+                } else {
+                    // Populate with mock defaults
+                    appState = getMockInitialData();
+                    saveStateToLocalStorage();
+                }
+            }
+
+            renderAllUIComponents();
+        }
+
+        function saveStateToLocalStorage() {
+            localStorage.setItem('vital_health_os_state', JSON.stringify(appState));
+        }
+
+        // Save Custom API Key locally
+        function saveApiKey() {
+            const key = document.getElementById('settings-api-key').value.trim();
+            localStorage.setItem('gemini_api_key', key);
+        }
+
+        function getApiKey() {
+            return localStorage.getItem('gemini_api_key') || "";
+        }
+
+        // Tab Switcher
+        function switchTab(tabName) {
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
+            document.getElementById(`content-${tabName}`).classList.remove('hidden');
+
+            document.querySelectorAll('header nav button').forEach(btn => {
+                btn.classList.remove('active-tab');
+            });
+            document.getElementById(`tab-${btnNameMap(tabName)}`).classList.add('active-tab');
+
+            if (tabName === 'dashboard') {
+                setTimeout(renderTrendsChart, 100);
+            }
+        }
+
+        function btnNameMap(tab) {
+            return tab;
+        }
+
+        // Mock Initial state
+        function getMockInitialData() {
+            const todayStr = new Date().toISOString().split('T')[0];
+            const yesterdayStr = new Date(Date.now() - 86400000).toISOString().split('T')[0];
+            const twoDaysAgoStr = new Date(Date.now() - 172800000).toISOString().split('T')[0];
+
+            return {
+                profile: { name: "Jane Doe", age: 32, gender: "Female", height: 168, weight: 65.4 },
+                goals: { target_steps: 10000, target_sleep: 8.0, target_water: 2500, target_calories: 2000, target_weight: 60.0 },
+                metrics: [
+                    { date: twoDaysAgoStr, steps: 8540, sleep: 7.2, water: 1800, calories: 1950, weight: 65.8, heart_rate: 72, blood_pressure: "118/79" },
+                    { date: yesterdayStr, steps: 11200, sleep: 8.1, water: 2600, calories: 1820, weight: 65.5, heart_rate: 68, blood_pressure: "115/76" },
+                    { date: todayStr, steps: 4500, sleep: 6.8, water: 1200, calories: 950, weight: 65.4, heart_rate: 70, blood_pressure: "120/80" }
+                ],
+                meals: [
+                    { date: todayStr, time: "08:30", name: "Avocado Toast & Boiled Eggs", calories: 420, protein: 18, carbs: 32, fats: 22 },
+                    { date: todayStr, time: "13:15", name: "Grilled Chicken Caesar Salad", calories: 530, protein: 38, carbs: 15, fats: 35 }
+                ],
+                chats: [
+                    { role: "assistant", content: "Hello! I am your Vital Health AI Assistant. How can I help you today? You can ask me about wellness tips, nutrition analysis, workout recommendations, or log your meals!" }
+                ]
+            };
+        }
+
+        // UI Redraw
+        function renderAllUIComponents() {
+            const todayStr = new Date().toISOString().split('T')[0];
+            let todayMetric = appState.metrics.find(m => m.date === todayStr);
+            if (!todayMetric) {
+                todayMetric = { date: todayStr, steps: 0, sleep: 0.0, water: 0, calories: 0, weight: appState.profile.weight, heart_rate: 72, blood_pressure: "120/80" };
+            }
+
+            // Stat cards
+            document.getElementById('dash-steps').innerText = Number(todayMetric.steps || 0).toLocaleString();
+            const stepsPct = Math.min(100, Math.round(((todayMetric.steps || 0) / appState.goals.target_steps) * 100));
+            document.getElementById('dash-steps-pct').innerText = `${stepsPct}%`;
+            document.getElementById('dash-steps-bar').style.width = `${stepsPct}%`;
+
+            document.getElementById('dash-sleep').innerHTML = `${todayMetric.sleep || 0} <span class="text-lg font-medium text-slate-500">hours</span>`;
+            document.getElementById('dash-sleep-target').innerText = `${appState.goals.target_sleep}h`;
+            const sleepPct = Math.min(100, Math.round(((todayMetric.sleep || 0) / appState.goals.target_sleep) * 100));
+            document.getElementById('dash-sleep-bar').style.width = `${sleepPct}%`;
+
+            document.getElementById('dash-water').innerHTML = `${todayMetric.water || 0} <span class="text-lg font-medium text-slate-500">ml</span>`;
+            document.getElementById('dash-water-target').innerText = `${appState.goals.target_water}ml`;
+            const waterPct = Math.min(100, Math.round(((todayMetric.water || 0) / appState.goals.target_water) * 100));
+            document.getElementById('dash-water-bar').style.width = `${waterPct}%`;
+
+            document.getElementById('dash-heart').innerText = `${todayMetric.heart_rate || '--'} bpm`;
+            document.getElementById('dash-bp').innerText = todayMetric.blood_pressure || '--/--';
+            document.getElementById('dash-weight').innerText = `${todayMetric.weight || '--'} kg`;
+
+            // Recommendation Banner logic
+            let advice = "Great start today! Remember to hydrate and hit your target steps.";
+            if (todayMetric.steps < appState.goals.target_steps / 2) {
+                advice = `Your active steps look a bit low today (${todayMetric.steps} steps). Try a quick 15-minute brisk walk to jumpstart your circulation!`;
+            } else if (todayMetric.water < appState.goals.target_water / 2) {
+                advice = "Hydration alert! You've logged less than half of your daily target. Have a full glass of water right now to maintain high energy.";
+            } else if (todayMetric.sleep < appState.goals.target_sleep - 1) {
+                advice = `You got ${todayMetric.sleep} hours of sleep last night, which is below target. Focus on an earlier wind-down routine tonight!`;
+            }
+            document.getElementById('coach-advice-text').innerText = advice;
+
+            // Log Vitals inputs prefill
+            document.getElementById('vital-steps').value = todayMetric.steps || "";
+            document.getElementById('vital-sleep').value = todayMetric.sleep || "";
+            document.getElementById('vital-water').value = todayMetric.water || "";
+            document.getElementById('vital-weight').value = todayMetric.weight || appState.profile.weight;
+            document.getElementById('vital-heart').value = todayMetric.heart_rate || "";
+            document.getElementById('vital-bp').value = todayMetric.blood_pressure || "";
+
+            // Chat Feed
+            const chatFeed = document.getElementById('chat-feed');
+            chatFeed.innerHTML = "";
+            appState.chats.forEach(msg => {
+                const isAssistant = msg.role === 'assistant';
+                const wrapper = document.createElement('div');
+                wrapper.className = `flex ${isAssistant ? 'justify-start' : 'justify-end'} mb-4`;
+
+                const bubble = document.createElement('div');
+                bubble.className = `max-w-xl p-4 rounded-2xl text-sm leading-relaxed ${
+                    isAssistant
+                        ? 'bg-slate-100 text-slate-800 rounded-tl-none border border-slate-200/50'
+                        : 'bg-emerald-600 text-white rounded-tr-none shadow-md'
+                }`;
+                bubble.innerText = msg.content;
+                wrapper.appendChild(bubble);
+                chatFeed.appendChild(wrapper);
+            });
+            chatFeed.scrollTop = chatFeed.scrollHeight;
+
+            // Nutrition & Meal Logs
+            let totalCal = 0;
+            let totalProtein = 0;
+            let totalCarbs = 0;
+            let totalFats = 0;
+
+            const tableBody = document.getElementById('meals-table-body');
+            tableBody.innerHTML = "";
+
+            const todaysMeals = appState.meals.filter(m => m.date === todayStr);
+            todaysMeals.forEach((meal, idx) => {
+                totalCal += meal.calories;
+                totalProtein += meal.protein;
+                totalCarbs += meal.carbs;
+                totalFats += meal.fats;
+
+                const tr = document.createElement('tr');
+                tr.className = "hover:bg-slate-50 transition";
+                tr.innerHTML = `
+                    <td class="px-4 py-3 text-slate-400 font-bold">${meal.time}</td>
+                    <td class="px-4 py-3 text-slate-900 font-extrabold">${meal.name}</td>
+                    <td class="px-4 py-3 text-center text-slate-800">${meal.calories} kcal</td>
+                    <td class="px-4 py-3 text-center"><span class="px-2 py-0.5 text-xs bg-slate-100 text-slate-600 rounded">P:${meal.protein}g C:${meal.carbs}g F:${meal.fats}g</span></td>
+                    <td class="px-4 py-3 text-right">
+                        <button onclick="handleDeleteMeal(${idx})" class="text-rose-600 hover:text-rose-800 font-bold text-xs bg-rose-50 hover:bg-rose-100 px-2.5 py-1 rounded">Remove</button>
+                    </td>
+                `;
+                tableBody.appendChild(tr);
+            });
+
+            if (todaysMeals.length === 0) {
+                tableBody.innerHTML = `<tr><td colspan="5" class="text-center py-12 text-slate-400 font-bold">No meals logged for today.</td></tr>`;
+            }
+
+            document.getElementById('log-calories-text').innerText = `${totalCal} / ${appState.goals.target_calories} kcal`;
+            const calPct = Math.min(100, Math.round((totalCal / appState.goals.target_calories) * 100));
+            document.getElementById('log-calories-bar').style.width = `${calPct}%`;
+
+            document.getElementById('log-protein-text').innerText = `${totalProtein}g / 120g`;
+            const protPct = Math.min(100, Math.round((totalProtein / 120) * 100));
+            document.getElementById('log-protein-bar').style.width = `${protPct}%`;
+
+            document.getElementById('log-carbs-fats-text').innerText = `Carbs: ${totalCarbs}g • Fats: ${totalFats}g`;
+            const carbsPct = Math.min(100, Math.round((totalCarbs / 250) * 100));
+            document.getElementById('log-carbs-bar').style.width = `${carbsPct}%`;
+
+            // Settings Fields Prefill
+            document.getElementById('prof-name').value = appState.profile.name;
+            document.getElementById('prof-age').value = appState.profile.age;
+            document.getElementById('prof-gender').value = appState.profile.gender;
+            document.getElementById('prof-height').value = appState.profile.height;
+            document.getElementById('prof-weight').value = appState.profile.weight;
+
+            document.getElementById('goal-steps').value = appState.goals.target_steps;
+            document.getElementById('goal-sleep').value = appState.goals.target_sleep;
+            document.getElementById('goal-water').value = appState.goals.target_water;
+            document.getElementById('goal-calories').value = appState.goals.target_calories;
+            document.getElementById('goal-weight').value = appState.goals.target_weight;
+        }
+
+        // Form handler: Vitals log
+        async function handleVitalsLog(e) {
+            e.preventDefault();
+            const payload = {
+                date: document.getElementById('vital-date').value,
+                steps: parseInt(document.getElementById('vital-steps').value) || 0,
+                sleep: parseFloat(document.getElementById('vital-sleep').value) || 0.0,
+                water: parseInt(document.getElementById('vital-water').value) || 0,
+                weight: parseFloat(document.getElementById('vital-weight').value) || appState.profile.weight,
+                heart_rate: parseInt(document.getElementById('vital-heart').value) || 72,
+                blood_pressure: document.getElementById('vital-bp').value || "120/80"
+            };
+
+            if (!isStandAloneMode) {
+                try {
+                    const response = await fetch('/api/metrics', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(payload)
+                    });
+                    if (response.ok) {
+                        const data = await response.json();
+                        appState.metrics = data.metrics;
+                    }
+                } catch (err) {
+                    console.error("Vitals API failed, logging locally", err);
+                    saveMetricLocally(payload);
+                }
+            } else {
+                saveMetricLocally(payload);
+            }
+
+            renderAllUIComponents();
+            renderTrendsChart();
+            alert("Daily Vitals Log Saved Successfully!");
+        }
+
+        function saveMetricLocally(payload) {
+            let exists = false;
+            for (let item of appState.metrics) {
+                if (item.date === payload.date) {
+                    Object.assign(item, payload);
+                    exists = true;
+                    break;
+                }
+            }
+            if (!exists) {
+                appState.metrics.push(payload);
+            }
+            appState.metrics.sort((a, b) => a.date.localeCompare(b.date));
+            if (payload.date === new Date().toISOString().split('T')[0]) {
+                appState.profile.weight = payload.weight;
+            }
+            saveStateToLocalStorage();
+        }
+
+        // Chart.js Trends visualization
+        function renderTrendsChart() {
+            const canvas = document.getElementById('trendsChart');
+            if (!canvas) return;
+
+            const selectedMetric = document.getElementById('trend-metric').value;
+            const labels = appState.metrics.map(m => m.date.slice(5)); // slice to MM-DD
+            const dataPoints = appState.metrics.map(m => m[selectedMetric] || 0);
+
+            if (trendsChartInstance) {
+                trendsChartInstance.destroy();
+            }
+
+            const ctx = canvas.getContext('2d');
+            trendsChartInstance = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: document.getElementById('trend-metric').options[document.getElementById('trend-metric').selectedIndex].text,
+                        data: dataPoints,
+                        borderColor: '#10b981',
+                        backgroundColor: 'rgba(16, 185, 129, 0.05)',
+                        borderWidth: 3,
+                        pointBackgroundColor: '#10b981',
+                        pointHoverRadius: 7,
+                        fill: true,
+                        tension: 0.35
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false }
+                    },
+                    scales: {
+                        y: {
+                            grid: { color: '#f1f5f9' },
+                            ticks: { font: { weight: '600' } }
+                        },
+                        x: {
+                            grid: { display: false },
+                            ticks: { font: { weight: '600' } }
+                        }
+                    }
+                }
+            });
+        }
+
+        // AI Chat Send Message
+        async function handleSendChatMessage(e) {
+            e.preventDefault();
+            const input = document.getElementById('chat-input');
+            const message = input.value.trim();
+            if (!message) return;
+
+            input.value = "";
+            appState.chats.push({ role: "user", content: message });
+            renderAllUIComponents();
+
+            // Handle API request or local mock fallback
+            if (!isStandAloneMode) {
+                try {
+                    const response = await fetch('/api/chat', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ message: message, api_key: getApiKey() })
+                    });
+                    if (response.ok) {
+                        const data = await response.json();
+                        appState.chats = data.chats;
+                    } else {
+                        throw new Error();
+                    }
+                } catch (err) {
+                    mockChatFallbackResponse(message);
+                }
+            } else {
+                mockChatFallbackResponse(message);
+            }
+
+            renderAllUIComponents();
+        }
+
+        function mockChatFallbackResponse(msg) {
+            const msgLower = msg.toLowerCase();
+            let reply = `That is an interesting topic about physical health! Standard healthcare guidelines suggest prioritizing 7-9 hours of restful sleep, maintaining constant hydration, performing 150 minutes of weekly cardio exercise, and focusing on unprocessed whole-foods.`;
+
+            if (msgLower.includes("hello") || msgLower.includes("hi")) {
+                reply = "Hi there! I am your local offline Vital Health AI Coach. I can help tracking physical vitals, assessing general symptoms, analyzing nutrients, or general healthcare tips!";
+            } else if (msgLower.includes("symptom") || msgLower.includes("sick") || msgLower.includes("pain") || msgLower.includes("hurt")) {
+                reply = "I'm sorry you are experiencing unusual symptoms! While I am a smart health companion, I am an AI, not a doctor. For a full breakdown, try generating a detailed analysis in our 'Health Assessment' tab, or reach out to a certified physician.";
+            } else if (msgLower.includes("exercise") || msgLower.includes("workout") || msgLower.includes("gym")) {
+                reply = "Fantastic work pursuing active fitness! A highly effective structured schedule contains 3 weekly strength workouts focusing on compound lifts, combined with 150 min of moderate cardio walking or running.";
+            } else if (msgLower.includes("diet") || msgLower.includes("eat") || msgLower.includes("meal")) {
+                reply = "Proper diet drives physical energy. Prioritize high-quality protein (lean chicken, fish, eggs, tofu), combined with rich fibers (spinach, berries, grains), and drink plenty of water (your current goal is 2.5L daily).";
+            } else if (msgLower.includes("sleep") || msgLower.includes("tired")) {
+                reply = "Restorative sleep is vital for metabolic and physical recovery. Create a consistent sleep window, make sure your room is dark and cool, and turn off all digital smartphone screens 1 hour before sleeping.";
+            }
+
+            appState.chats.push({ role: "assistant", content: reply });
+            saveStateToLocalStorage();
+        }
+
+        function handleResetChat() {
+            appState.chats = [{ role: "assistant", content: "Hello! I am your Vital Health AI Assistant. How can I help you today?" }];
+            saveStateToLocalStorage();
+            renderAllUIComponents();
+        }
+
+        // AI Symptom Assessment
+        async function handleSymptomAssessment(e) {
+            e.preventDefault();
+            const container = document.getElementById('assessment-report-container');
+            container.innerHTML = `<div class="flex flex-col items-center justify-center text-center h-full py-20"><span class="w-8 h-8 border-4 border-emerald-600 border-t-transparent rounded-full animate-spin"></span><p class="mt-3 font-bold text-slate-500">Synthesizing clinical report and lifestyle considerations...</p></div>`;
+
+            const payload = {
+                symptoms: document.getElementById('assess-symptoms').value,
+                duration: document.getElementById('assess-duration').value,
+                severity: document.getElementById('assess-severity').value,
+                age: parseInt(document.getElementById('assess-age').value) || appState.profile.age,
+                gender: document.getElementById('assess-gender').value,
+                active_level: document.getElementById('assess-active').value,
+                additional_notes: document.getElementById('assess-notes').value || "",
+                api_key: getApiKey()
+            };
+
+            let report = "";
+
+            if (!isStandAloneMode) {
+                try {
+                    const response = await fetch('/api/assessment', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(payload)
+                    });
+                    if (response.ok) {
+                        const data = await response.json();
+                        report = data.report;
+                    } else {
+                        throw new Error();
+                    }
+                } catch (err) {
+                    report = generateLocalMockAssessment(payload);
+                }
+            } else {
+                report = generateLocalMockAssessment(payload);
+            }
+
+            // Display report
+            container.innerHTML = `<div class="bg-white p-5 rounded-xl border border-slate-100 shadow-sm leading-relaxed">${report}</div>`;
+        }
+
+        function generateLocalMockAssessment(q) {
+            return `### VITAL HEALTH OS - STANDALONE AI HEALTH REPORT
+**Generated on**: ${new Date().toLocaleString()}
+**Patient Demographic**: ${q.age}-year-old ${q.gender} (${q.active_level} Lifestyle)
+
+---
+
+#### 1. Symptom Categorization
+- **Primary Complaint**: "${q.symptoms}"
+- **Reported Duration**: ${q.duration}
+- **Perceived Severity**: ${q.severity.toUpperCase()}
+
+#### 2. Clinical Discussion & Considerations
+- Based on the reports of "${q.symptoms}" persisting for ${q.duration}, the body is undergoing active inflammatory or strain responses. Given your ${q.severity} rating, this should be logged and tracked carefully.
+- **Potential Correlates**: Often symptoms like these stem from muscular strain, fatigue, low hydration, or immune activation.
+- **Urgency Matrix**: Since severity is flagged as **${q.severity.toUpperCase()}**, please adhere to standard care guidelines. If severity progresses to severe or includes chest pains, sudden numbness, or respiratory strain, seek emergency medicine instantly.
+
+#### 3. Tailored Lifestyle Recommendations
+- **Hydration Target**: Elevate fluid intake immediately to 3.0 liters to aid lymphatic drainage.
+- **Nutritional Boost**: Focus on high anti-inflammatory food groups (blueberries, almonds, salmon, broccoli).
+- **Physical Exertion**: Strictly limit strenuous strength or cardio training until recovery symptoms clear.
+
+---
+**⚠️ MEDICAL DISCLAIMER**: This assessment is automatically generated for educational/informational awareness. It is NOT a professional clinical diagnosis. Always consult with your primary care provider or family physician.`;
+        }
+
+        // AI Nutrition Analyzer
+        async function handleAnalyzeMeal(e) {
+            e.preventDefault();
+            const desc = document.getElementById('meal-description').value.trim();
+            if (!desc) return;
+
+            const breakdownDiv = document.getElementById('meal-analysis-breakdown');
+            breakdownDiv.classList.remove('hidden');
+            breakdownDiv.innerHTML = `<div class="flex items-center justify-center p-6"><span class="w-6 h-6 border-2 border-emerald-600 border-t-transparent rounded-full animate-spin"></span><span class="ml-2.5 text-xs font-bold text-slate-500">Analyzing macros...</span></div>`;
+
+            const payload = { meal_description: desc, api_key: getApiKey() };
+
+            if (!isStandAloneMode) {
+                try {
+                    const response = await fetch('/api/nutrition/analyze', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(payload)
+                    });
+                    if (response.ok) {
+                        const data = await response.json();
+                        tempMealAnalysis = data.meal;
+                    } else {
+                        throw new Error();
+                    }
+                } catch (err) {
+                    tempMealAnalysis = generateLocalMockNutrition(desc);
+                }
+            } else {
+                tempMealAnalysis = generateLocalMockNutrition(desc);
+            }
+
+            renderExtractedMealUI();
+        }
+
+        function generateLocalMockNutrition(desc) {
+            const descLower = desc.toLowerCase();
+            let cal = 320; let prot = 15; let carb = 28; let fat = 10;
+            let name = desc.slice(0, 30);
+
+            if (descLower.includes("chicken") || descLower.includes("turkey") || descLower.includes("meat")) {
+                cal += 240; prot += 28; fat += 6;
+            }
+            if (descLower.includes("egg") || descLower.includes("omelet")) {
+                cal += 140; prot += 12; fat += 9;
+            }
+            if (descLower.includes("salad") || descLower.includes("avocado")) {
+                cal += 110; carb += 8; fat += 12;
+            }
+            if (descLower.includes("bread") || descLower.includes("rice") || descLower.includes("pasta")) {
+                cal += 160; carb += 35; prot += 3;
+            }
+
+            return { name: name, calories: cal, protein: prot, carbs: carb, fats: fat };
+        }
+
+        function renderExtractedMealUI() {
+            const div = document.getElementById('meal-analysis-breakdown');
+            div.innerHTML = `
+                <div class="bg-emerald-50/50 p-4 rounded-2xl border border-emerald-100">
+                    <h4 class="text-xs font-extrabold text-emerald-800 uppercase tracking-wider">Extracted Nutritional Data</h4>
+                    <p class="text-xs font-extrabold text-slate-800 mt-1" id="analyzed-meal-name">${tempMealAnalysis.name}</p>
+
+                    <div class="grid grid-cols-4 gap-2 mt-3 text-center">
+                        <div class="bg-white p-2 rounded-xl border border-slate-100 shadow-sm">
+                            <p class="text-[9px] font-bold text-slate-400 uppercase">Calories</p>
+                            <p class="text-sm font-extrabold text-slate-900 mt-0.5">${tempMealAnalysis.calories} kcal</p>
+                        </div>
+                        <div class="bg-white p-2 rounded-xl border border-slate-100 shadow-sm">
+                            <p class="text-[9px] font-bold text-slate-400 uppercase">Protein</p>
+                            <p class="text-sm font-extrabold text-slate-900 mt-0.5">${tempMealAnalysis.protein}g</p>
+                        </div>
+                        <div class="bg-white p-2 rounded-xl border border-slate-100 shadow-sm">
+                            <p class="text-[9px] font-bold text-slate-400 uppercase">Carbs</p>
+                            <p class="text-sm font-extrabold text-slate-900 mt-0.5">${tempMealAnalysis.carbs}g</p>
+                        </div>
+                        <div class="bg-white p-2 rounded-xl border border-slate-100 shadow-sm">
+                            <p class="text-[9px] font-bold text-slate-400 uppercase">Fats</p>
+                            <p class="text-sm font-extrabold text-slate-900 mt-0.5">${tempMealAnalysis.fats}g</p>
+                        </div>
+                    </div>
+
+                    <button onclick="commitAnalyzedMeal()" class="w-full mt-4 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold py-2.5 rounded-xl shadow transition">
+                        Add to Daily Food Log
+                    </button>
+                </div>
+            `;
+        }
+
+        async function commitAnalyzedMeal() {
+            if (!tempMealAnalysis) return;
+
+            const timeStr = new Date().toTimeString().slice(0, 5);
+            const payload = Object.assign({ time: timeStr }, tempMealAnalysis);
+
+            if (!isStandAloneMode) {
+                try {
+                    const response = await fetch('/api/meals', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(payload)
+                    });
+                    if (response.ok) {
+                        const data = await response.json();
+                        appState.meals = data.meals;
+                    }
+                } catch (err) {
+                    commitMealLocally(payload);
+                }
+            } else {
+                commitMealLocally(payload);
+            }
+
+            // Reset forms
+            document.getElementById('meal-description').value = "";
+            document.getElementById('meal-analysis-breakdown').classList.add('hidden');
+            tempMealAnalysis = null;
+
+            // Fetch and update metrics
+            await fetchAllData();
+            alert("Meal added to food log!");
+        }
+
+        function commitMealLocally(payload) {
+            const todayStr = new Date().toISOString().split('T')[0];
+            payload.date = todayStr;
+            appState.meals.push(payload);
+
+            // Add calories to metrics
+            let todayMetric = appState.metrics.find(m => m.date === todayStr);
+            if (todayMetric) {
+                todayMetric.calories = (todayMetric.calories || 0) + payload.calories;
+            } else {
+                appState.metrics.push({
+                    date: todayStr, steps: 0, sleep: 0.0, water: 0, calories: payload.calories,
+                    weight: appState.profile.weight, heart_rate: 72, blood_pressure: "120/80"
+                });
+            }
+            saveStateToLocalStorage();
+        }
+
+        async function handleDeleteMeal(index) {
+            if (!confirm("Are you sure you want to remove this meal?")) return;
+
+            if (!isStandAloneMode) {
+                try {
+                    const response = await fetch(`/api/meals/${index}`, { method: 'DELETE' });
+                    if (response.ok) {
+                        const data = await response.json();
+                        appState.meals = data.meals;
+                    }
+                } catch (err) {
+                    deleteMealLocally(index);
+                }
+            } else {
+                deleteMealLocally(index);
+            }
+
+            await fetchAllData();
+        }
+
+        function deleteMealLocally(index) {
+            const todayStr = new Date().toISOString().split('T')[0];
+            const deleted = appState.meals.splice(index, 1)[0];
+            if (deleted && deleted.date === todayStr) {
+                let todayMetric = appState.metrics.find(m => m.date === todayStr);
+                if (todayMetric) {
+                    todayMetric.calories = Math.max(0, (todayMetric.calories || 0) - (deleted.calories || 0));
+                }
+            }
+            saveStateToLocalStorage();
+        }
+
+        // Profile Form Handler
+        async function handleProfileUpdate(e) {
+            e.preventDefault();
+            const prof = {
+                name: document.getElementById('prof-name').value,
+                age: parseInt(document.getElementById('prof-age').value) || 32,
+                gender: document.getElementById('prof-gender').value,
+                height: parseFloat(document.getElementById('prof-height').value) || 168.0,
+                weight: parseFloat(document.getElementById('prof-weight').value) || 65.4
+            };
+
+            const goals = {
+                target_steps: parseInt(document.getElementById('goal-steps').value) || 10000,
+                target_sleep: parseFloat(document.getElementById('goal-sleep').value) || 8.0,
+                target_water: parseInt(document.getElementById('goal-water').value) || 2500,
+                target_calories: parseInt(document.getElementById('goal-calories').value) || 2000,
+                target_weight: parseFloat(document.getElementById('goal-weight').value) || 60.0
+            };
+
+            if (!isStandAloneMode) {
+                try {
+                    await fetch('/api/profile', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(prof)
+                    });
+                    await fetch('/api/goals', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(goals)
+                    });
+                } catch (err) {
+                    appState.profile = prof;
+                    appState.goals = goals;
+                    saveStateToLocalStorage();
+                }
+            } else {
+                appState.profile = prof;
+                appState.goals = goals;
+                saveStateToLocalStorage();
+            }
+
+            await fetchAllData();
+            alert("Profile & Wellness Goals Updated Successfully!");
+        }
+
+        // Database reset
+        async function handleResetDatabase() {
+            if (!confirm("Are you sure you want to reset all user metrics and settings? This cannot be undone.")) return;
+
+            if (!isStandAloneMode) {
+                try {
+                    const response = await fetch('/api/reset', { method: 'POST' });
+                    if (response.ok) {
+                        const data = await response.json();
+                        appState = data.data;
+                    }
+                } catch (err) {
+                    localStorage.removeItem('vital_health_os_state');
+                }
+            } else {
+                localStorage.removeItem('vital_health_os_state');
+            }
+
+            await fetchAllData();
+            alert("Database Reset Completed.");
+        }
+    </script>
+</body>
+</html>

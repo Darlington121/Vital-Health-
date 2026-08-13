@@ -1,0 +1,5 @@
+__pycache__/
+*.pyc
+vital-health-os.apk
+data.json
+app_output.log
